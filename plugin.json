@@ -1,0 +1,11 @@
+{
+  "id": "coc-madness",
+  "name": "COC-MADNESS · 不可靠现实幻觉劫持引擎",
+  "version": "0.1.0",
+  "requiresHost": "LAN-coc-tool",
+  "minHostVersion": "1.3.0",
+  "entry": "src/plugin.js",
+  "mountPath": "/plugins/coc-madness",
+  "roles": ["kp", "pl", "ob"],
+  "description": "依赖跑团助手 (LAN-coc-tool) 宿主运行的心理恐怖插件：对指定发疯/低 SAN 调查员静默篡改线索与文本、注入伪造队友密语与感官侵蚀，同时向 KP 与 OB 提供「真实 vs 幻觉」双屏对照。"
+}

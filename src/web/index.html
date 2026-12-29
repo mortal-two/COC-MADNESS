@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🕯 现场证物与感知终端 · 跑团助手</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="hostBlock" class="host-block" style="display:none">
+    <div class="host-block-card">
+      <h2>⛔ 无法独立运行</h2>
+      <p>本插件依赖「跑团助手 (LAN-coc-tool)」宿主运行，请通过跑团助手的「🧩 插件管理」或快捷进房页打开。</p>
+    </div>
+  </div>
+
+  <!-- Sensory overlays for PL unreliable reality -->
+  <div id="vignetteLayer" class="sensory-vignette"></div>
+  <div id="shadowLayer" class="sensory-shadows"></div>
+  <div id="flashLayer" class="sensory-flash" style="display:none">
+    <div id="flashText" class="sensory-flash-text"></div>
+  </div>
+
+  <div id="appRoot" class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span id="brandIcon" class="brand-icon">🕯</span>
+        <div>
+          <div id="brandTitle" class="brand-title">现场证物与感知终端</div>
+          <div id="brandSub" class="brand-sub">跑团助手 · 实时联机</div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <label class="ctrl-inline">
+          <span>房间</span>
+          <select id="roomSelect"></select>
+        </label>
+        <div id="roleTabs" class="role-tabs"></div>
+        <button id="audioUnlockBtn" class="btn ghost sm" style="display:none" title="开启环境声">🔊 声音</button>
+      </div>
+    </header>
+
+    <!-- KP Master Hijack Console -->
+    <main id="kpView" class="kp-layout" style="display:none">
+      <aside class="panel targets-panel">
+        <div class="panel-head">
+          <h3>🎭 房间调查员</h3>
+          <button id="resetAllBtn" class="btn ghost sm" title="一键解除本房间所有玩家的幻觉状态">🌅 全员清醒</button>
+        </div>
+        <div id="kpScenarioTitle" class="hint" style="margin:-4px 0 8px"></div>
+        <div id="kpTargetList" class="target-list"></div>
+
+        <div class="panel-subhead">🔗 玩家 / 旁观分发链接</div>
+        <div class="share-box">
+          <div class="hint">发给目标玩家（打开后伪装为「现场证物终端」，零剧透）：</div>
+          <div class="share-row">
+            <input id="sharePlUrl" readonly />
+            <button id="copyPlUrlBtn" class="btn sm">复制</button>
+          </div>
+          <div class="hint" style="margin-top:8px">发给观察者 OB（现实 vs 幻觉双屏对照）：</div>
+          <div class="share-row">
+            <input id="shareObUrl" readonly />
+            <button id="copyObUrlBtn" class="btn sm ghost">复制</button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="panel control-panel">
+        <div id="kpEditorEmpty" class="empty-tip">请在左侧选择一名调查员进行现实劫持配置。</div>
+        <div id="kpEditorBody" style="display:none">
+          <div class="panel-head">
+            <div>
+              <h3 id="kpEditingName">目标配置</h3>
+              <div id="kpEditingStats" class="hint"></div>
+            </div>
+            <label class="switch-pill">
+              <input type="checkbox" id="cfgEnabled" />
+              <span>启用幻觉劫持</span>
+            </label>
+          </div>
+
+          <!-- Presets -->
+          <div class="sec-block">
+            <div class="sec-title">⚡ 一键理智状态预设</div>
+            <div id="presetBtns" class="preset-row"></div>
+            <div class="slider-row">
+              <label>侵蚀强度 <b id="cfgIntensityVal">0</b>%</label>
+              <input type="range" id="cfgIntensity" min="0" max="100" value="0" />
+              <label class="chk-inline">
+                <input type="checkbox" id="cfgAutoSan" />
+                <span>随 SAN 降低自动升级</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Effects -->
+          <div class="sec-block">
+            <div class="sec-title">🌀 感官与界面侵蚀开关</div>
+            <div class="effect-grid">
+              <label class="eff-card"><input type="checkbox" id="effTextDistort" /><span><b>静默关键词篡改</b><small>偷偷替换线索与对话词句</small></span></label>
+              <label class="eff-card"><input type="checkbox" id="effWhisperCreep" /><span><b>字迹蠕动低语</b><small>页面文字微颤与墨迹畸变</small></span></label>
+              <label class="eff-card"><input type="checkbox" id="effVignettePulse" /><span><b>心跳血红暗角</b><small>视野四周随心率呼吸收紧</small></span></label>
+              <label class="eff-card"><input type="checkbox" id="effEdgeShadows" /><span><b>边缘偷窥黑影</b><small>余光掠过黑影，看去即消失</small></span></label>
+              <label class="eff-card"><input type="checkbox" id="effPhantomAudio" /><span><b>耳畔低语幻听</b><small>WebAudio 合成低频嗡鸣与风声</small></span></label>
+              <label class="eff-card"><input type="checkbox" id="effMetaGlitch" /><span><b>Meta 错乱抖动</b><small>偶尔色差故障与伪同步异常</small></span></label>
+            </div>
+            <div class="row-between" style="margin-top:8px">
+              <label class="chk-inline"><input type="checkbox" id="cfgUseLexicon" /><span>启用内置克苏鲁惊悚替换词库（热茶→温热的血、微笑→怪笑…）</span></label>
+              <button id="saveProfileBtn" class="btn primary sm">💾 保存并立即生效</button>
+            </div>
+          </div>
+
+          <!-- Custom Replace Rules -->
+          <div class="sec-block">
+            <div class="sec-title">✂ 自定义静默替词（仅对该玩家生效）</div>
+            <div class="inline-form">
+              <input id="ruleFrom" placeholder="原词（如：神父）" />
+              <span class="arrow">→</span>
+              <input id="ruleTo" placeholder="玩家看到（如：披着黑袍的无面怪）" />
+              <button id="addRuleBtn" class="btn sm">+ 添加</button>
+            </div>
+            <div id="ruleList" class="chip-list"></div>
+          </div>
+
+          <!-- Forged Whispers & Flash Scares -->
+          <div class="sec-block">
+            <div class="sec-title">🎭 注入妄想密语 / 假系统警报 / 1.5 秒闪现惊吓</div>
+            <div id="whisperTplRow" class="tpl-row"></div>
+            <div class="inject-grid">
+              <select id="injKind">
+                <option value="whisper">💬 伪造队友 / NPC 密语</option>
+                <option value="system">⚠ 伪造暗骰 / 系统提示</option>
+                <option value="flash">⚡ 1.5 秒全屏闪现惊吓</option>
+              </select>
+              <select id="injSenderPreset"></select>
+              <input id="injSenderCustom" placeholder="自定义伪装署名" />
+            </div>
+            <div class="inline-form" style="margin-top:6px">
+              <input id="injText" placeholder="输入发给该玩家的幻觉内容……" />
+              <button id="sendInjBtn" class="btn danger sm">⚡ 立即注入</button>
+              <button id="clearInjBtn" class="btn ghost sm">清空已注入</button>
+            </div>
+            <div id="injHistory" class="inj-list"></div>
+          </div>
+
+          <!-- Per-Clue Asymmetric Overrides -->
+          <div class="sec-block">
+            <div class="sec-title">📄 单条线索真假双版本定制（仅该玩家看到假线索）</div>
+            <div id="clueOverrideList" class="override-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel preview-panel">
+        <div class="panel-head">
+          <h3>👁 真实 vs 受害者所见</h3>
+          <span id="kpPreviewStatus" class="badge"></span>
+        </div>
+        <div id="kpLivePreview" class="compare-stack"></div>
+      </aside>
+    </main>
+
+    <!-- OB Dual-Screen Comparison View -->
+    <main id="obView" class="ob-layout" style="display:none">
+      <div class="ob-bar">
+        <span>👁 观察者上帝视角（只读）— 选择要对比的调查员：</span>
+        <select id="obTargetSelect"></select>
+        <span id="obStatusPill" class="badge"></span>
+      </div>
+      <div class="ob-split">
+        <section class="panel">
+          <div class="panel-head"><h3>✅ 真实世界（其他玩家所见）</h3></div>
+          <div id="obRealCol" class="stream-col"></div>
+        </section>
+        <section class="panel panel-mad">
+          <div class="panel-head"><h3>🌀 幻觉世界（该调查员所见）</h3></div>
+          <div id="obMadCol" class="stream-col"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- PL Immersive Unreliable Reality Terminal (Zero Spoiler Framing) -->
+    <main id="plView" class="pl-layout" style="display:none">
+      <div class="pl-header-bar">
+        <div class="pl-me">
+          <span id="plMeName" class="pl-me-name">调查员</span>
+          <span id="plMeMeta" class="pl-me-meta"></span>
+        </div>
+        <label class="ctrl-inline">
+          <span>我的角色</span>
+          <select id="plInvSelect"></select>
+        </label>
+      </div>
+      <div class="pl-grid">
+        <section class="panel pl-clues-panel">
+          <div class="panel-head"><h3>📜 已公开证物与线索</h3></div>
+          <div id="plClueList" class="clue-cards"></div>
+        </section>
+        <section class="panel pl-feed-panel">
+          <div class="panel-head"><h3>🕯 现场动态与私密记录</h3></div>
+          <div id="plFeedList" class="feed-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="./app.js"></script>
+</body>
+</html>

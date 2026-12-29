@@ -1,0 +1,14 @@
+{
+  "name": "coc-madness-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "不可靠现实 · 幻觉劫持引擎 — 依赖跑团助手 (LAN-coc-tool) 宿主运行的 CoC 心理恐怖插件",
+  "main": "src/plugin.js",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
